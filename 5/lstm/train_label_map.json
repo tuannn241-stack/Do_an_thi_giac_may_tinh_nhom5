@@ -1,0 +1,280 @@
+﻿{
+  "source": "processed_manifest.label_id",
+  "use_validation": false,
+  "label_to_idx": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10,
+    "11": 11,
+    "12": 12,
+    "13": 13,
+    "14": 14,
+    "15": 15,
+    "16": 16,
+    "17": 17,
+    "18": 18,
+    "19": 19,
+    "20": 20,
+    "21": 21,
+    "22": 22,
+    "23": 23
+  },
+  "idx_to_label": {
+    "0": "xin chào",
+    "1": "cảm ơn",
+    "2": "tôi tên là",
+    "3": "vỗ tay",
+    "4": "tôi khỏe",
+    "5": "con người",
+    "6": "biết ơn",
+    "7": "hạnh phúc",
+    "8": "xin lỗi",
+    "9": "yêu thương",
+    "10": "con bò",
+    "11": "con chó",
+    "12": "tôi yêu bạn",
+    "13": "tôi",
+    "14": "chúng tôi",
+    "15": "ăn cơm",
+    "16": "bạn",
+    "17": "thích",
+    "18": "bún chả",
+    "19": "bún đậu",
+    "20": "hút thuốc lá",
+    "21": "nước mắm",
+    "22": "ngon",
+    "23": "tổ tiên"
+  },
+  "idx_to_label_id": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10,
+    "11": 11,
+    "12": 12,
+    "13": 13,
+    "14": 14,
+    "15": 15,
+    "16": 16,
+    "17": 17,
+    "18": 18,
+    "19": 19,
+    "20": 20,
+    "21": 21,
+    "22": 22,
+    "23": 23
+  },
+  "idx_to_label_info": {
+    "0": {
+      "class_idx": 0,
+      "label_id": 0,
+      "label_display": "xin chào",
+      "label_slug": "0001_xin_chao"
+    },
+    "1": {
+      "class_idx": 1,
+      "label_id": 1,
+      "label_display": "cảm ơn",
+      "label_slug": "0002_cam_on"
+    },
+    "2": {
+      "class_idx": 2,
+      "label_id": 2,
+      "label_display": "tôi tên là",
+      "label_slug": "0003_toi_ten_la"
+    },
+    "3": {
+      "class_idx": 3,
+      "label_id": 3,
+      "label_display": "vỗ tay",
+      "label_slug": "0004_vo_tay"
+    },
+    "4": {
+      "class_idx": 4,
+      "label_id": 4,
+      "label_display": "tôi khỏe",
+      "label_slug": "0005_toi_khoe"
+    },
+    "5": {
+      "class_idx": 5,
+      "label_id": 5,
+      "label_display": "con người",
+      "label_slug": "0006_con_nguoi"
+    },
+    "6": {
+      "class_idx": 6,
+      "label_id": 6,
+      "label_display": "biết ơn",
+      "label_slug": "0007_biet_on"
+    },
+    "7": {
+      "class_idx": 7,
+      "label_id": 7,
+      "label_display": "hạnh phúc",
+      "label_slug": "0008_hanh_phuc"
+    },
+    "8": {
+      "class_idx": 8,
+      "label_id": 8,
+      "label_display": "xin lỗi",
+      "label_slug": "0009_xin_loi"
+    },
+    "9": {
+      "class_idx": 9,
+      "label_id": 9,
+      "label_display": "yêu thương",
+      "label_slug": "0010_yeu_thuong"
+    },
+    "10": {
+      "class_idx": 10,
+      "label_id": 10,
+      "label_display": "con bò",
+      "label_slug": "0011_con_bo"
+    },
+    "11": {
+      "class_idx": 11,
+      "label_id": 11,
+      "label_display": "con chó",
+      "label_slug": "0012_con_cho"
+    },
+    "12": {
+      "class_idx": 12,
+      "label_id": 12,
+      "label_display": "tôi yêu bạn",
+      "label_slug": "0013_toi_yeu_ban"
+    },
+    "13": {
+      "class_idx": 13,
+      "label_id": 13,
+      "label_display": "tôi",
+      "label_slug": "0014_toi"
+    },
+    "14": {
+      "class_idx": 14,
+      "label_id": 14,
+      "label_display": "chúng tôi",
+      "label_slug": "0015_chung_toi"
+    },
+    "15": {
+      "class_idx": 15,
+      "label_id": 15,
+      "label_display": "ăn cơm",
+      "label_slug": "0016_an_com"
+    },
+    "16": {
+      "class_idx": 16,
+      "label_id": 16,
+      "label_display": "bạn",
+      "label_slug": "0017_ban"
+    },
+    "17": {
+      "class_idx": 17,
+      "label_id": 17,
+      "label_display": "thích",
+      "label_slug": "0018_thich"
+    },
+    "18": {
+      "class_idx": 18,
+      "label_id": 18,
+      "label_display": "bún chả",
+      "label_slug": "0019_bun_cha"
+    },
+    "19": {
+      "class_idx": 19,
+      "label_id": 19,
+      "label_display": "bún đậu",
+      "label_slug": "0020_bun_dau"
+    },
+    "20": {
+      "class_idx": 20,
+      "label_id": 20,
+      "label_display": "hút thuốc lá",
+      "label_slug": "0021_hut_thuoc_la"
+    },
+    "21": {
+      "class_idx": 21,
+      "label_id": 21,
+      "label_display": "nước mắm",
+      "label_slug": "0022_nuoc_mam"
+    },
+    "22": {
+      "class_idx": 22,
+      "label_id": 22,
+      "label_display": "ngon",
+      "label_slug": "0023_ngon"
+    },
+    "23": {
+      "class_idx": 23,
+      "label_id": 23,
+      "label_display": "tổ tiên",
+      "label_slug": "0024_to_tien"
+    }
+  },
+  "label_id_to_display": {
+    "0": "xin chào",
+    "1": "cảm ơn",
+    "2": "tôi tên là",
+    "3": "vỗ tay",
+    "4": "tôi khỏe",
+    "5": "con người",
+    "6": "biết ơn",
+    "7": "hạnh phúc",
+    "8": "xin lỗi",
+    "9": "yêu thương",
+    "10": "con bò",
+    "11": "con chó",
+    "12": "tôi yêu bạn",
+    "13": "tôi",
+    "14": "chúng tôi",
+    "15": "ăn cơm",
+    "16": "bạn",
+    "17": "thích",
+    "18": "bún chả",
+    "19": "bún đậu",
+    "20": "hút thuốc lá",
+    "21": "nước mắm",
+    "22": "ngon",
+    "23": "tổ tiên"
+  },
+  "label_id_to_slug": {
+    "0": "0001_xin_chao",
+    "1": "0002_cam_on",
+    "2": "0003_toi_ten_la",
+    "3": "0004_vo_tay",
+    "4": "0005_toi_khoe",
+    "5": "0006_con_nguoi",
+    "6": "0007_biet_on",
+    "7": "0008_hanh_phuc",
+    "8": "0009_xin_loi",
+    "9": "0010_yeu_thuong",
+    "10": "0011_con_bo",
+    "11": "0012_con_cho",
+    "12": "0013_toi_yeu_ban",
+    "13": "0014_toi",
+    "14": "0015_chung_toi",
+    "15": "0016_an_com",
+    "16": "0017_ban",
+    "17": "0018_thich",
+    "18": "0019_bun_cha",
+    "19": "0020_bun_dau",
+    "20": "0021_hut_thuoc_la",
+    "21": "0022_nuoc_mam",
+    "22": "0023_ngon",
+    "23": "0024_to_tien"
+  }
+}

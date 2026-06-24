@@ -1,0 +1,54 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Video files
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Processed feature files
+*.npy
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Large archives
+*.zip
+*.rar
+*.7z
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Dataset folders
+1/dataset/raw/
+1/dataset/split_dataset/
+2/processed_arm_xyz_10fps_var/sequences/
+# Node / Frontend
+node_modules/
+6/frontend/node_modules/
+6/frontend/dist/
+6/frontend/.vite/
+
+# Frontend env
+6/frontend/.env
+6/frontend/.env.local

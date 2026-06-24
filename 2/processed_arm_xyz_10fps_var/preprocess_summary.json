@@ -1,0 +1,46 @@
+﻿{
+  "source_csv": "D:\\TESTTT\\1\\dataset\\split_dataset\\database_split.csv",
+  "label_map_path": "D:\\TESTTT\\1\\dataset\\label_map.json",
+  "processed_dir": "D:\\TESTTT\\2\\processed_arm_xyz_10fps_var",
+  "sequence_dir": "D:\\TESTTT\\2\\processed_arm_xyz_10fps_var\\sequences",
+  "processed_video_dir": "D:\\TESTTT\\2\\processed_arm_xyz_10fps_var\\processed_videos",
+  "manifest_path": "D:\\TESTTT\\2\\processed_arm_xyz_10fps_var\\processed_manifest.csv",
+  "summary_path": "D:\\TESTTT\\2\\processed_arm_xyz_10fps_var\\preprocess_summary.json",
+  "target_fps": 10.0,
+  "variable_length": true,
+  "frame_feat_dim": 146,
+  "feature_format_per_frame": {
+    "left_hand_xyz": 63,
+    "right_hand_xyz": 63,
+    "left_arm_xyz": 9,
+    "right_arm_xyz": 9,
+    "presence_flags": 2,
+    "total": 146
+  },
+  "total_rows_in_database": 3208,
+  "processed_ok": 351,
+  "processed_fail": 0,
+  "skipped": 2857,
+  "per_label_processed_ok": {
+    "tôi tên là": 62,
+    "tôi khỏe": 40,
+    "con người": 45,
+    "hạnh phúc": 40,
+    "xin lỗi": 39,
+    "yêu thương": 39,
+    "bún chả": 10,
+    "nước mắm": 26,
+    "ngon": 50
+  },
+  "per_label_id_processed_ok": {
+    "2": 62,
+    "4": 40,
+    "5": 45,
+    "7": 40,
+    "8": 39,
+    "9": 39,
+    "18": 10,
+    "21": 26,
+    "22": 50
+  }
+}
