@@ -5,36 +5,7 @@ import numpy as np
 import pandas as pd
 
 
-# =========================================
-# CHECK PROCESSED DATA STATS - LABEL_ID - NO VALIDATION VERSION
-# =========================================
-# File này chỉ đọc processed_manifest.csv và in thống kê.
-# Không sửa dữ liệu, không train, không lưu file mới.
-#
-# Chuẩn mới:
-# - Ưu tiên thống kê theo label_id.
-# - label_display chỉ dùng để hiển thị tên nhãn đẹp.
-# - Pipeline mới KHÔNG dùng validation.
-# - Train dùng split=train.
-# - Test dùng split=test để đánh giá cuối.
-#
-# Kiểm tra:
-# - status ok/failed/skipped.
-# - label_id consistency.
-# - split train/test.
-# - nhãn thiếu train/test.
-# - mất cân bằng dữ liệu.
-# - seq_len quá ngắn.
-# - hand presence thấp.
-# - quality video.
-# - duplicate video_id/feature_file.
-# - feature file tồn tại.
-# - kiểm tra shape mẫu của .npy.
 
-
-# =========================================
-# PATH
-# =========================================
 PROCESSED_DIR = Path(r"D:\TESTTT\2\processed_arm_xyz_10fps_var")
 MANIFEST_PATH = PROCESSED_DIR / "processed_manifest.csv"
 SEQUENCE_DIR = PROCESSED_DIR / "sequences"

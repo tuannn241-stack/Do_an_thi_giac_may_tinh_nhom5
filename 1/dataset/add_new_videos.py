@@ -10,24 +10,6 @@ from datetime import datetime
 import tkinter as tk
 
 
-# ==============================
-# ADD VIDEO FROM INCOMING - LABEL_MAP AS SOURCE OF TRUTH
-# ==============================
-# Luồng:
-# incoming/*.mp4 -> raw/<label_slug>/ -> split_dataset/train|test/<label_slug>/
-# Tự cập nhật database.csv, datatrain/datatest, database_split.csv.
-#
-# Chuẩn nhãn:
-# - label_map.json là nguồn chuẩn tên nhãn + label_id.
-# - Nhập label_display_input có dấu, ví dụ "xin chào".
-# - Nếu "xin chào" có trong label_map.json -> dùng label_id trong label_map.
-# - Folder mặc định theo quy ước: label_id + 1, ví dụ id=0 -> 0001_xin_chao.
-# - Nếu folder đã có thì dùng folder cũ; nếu chưa có thì tạo folder mới.
-
-
-# ==============================
-# CONFIG
-# ==============================
 dataset_root = Path(r"D:\TESTTT\1\dataset")
 
 database_csv = dataset_root / "database.csv"
@@ -44,11 +26,10 @@ datatrain_csv = split_dataset_dir / "datatrain.csv"
 datatest_csv = split_dataset_dir / "datatest.csv"
 database_split_csv = split_dataset_dir / "database_split.csv"
 
-# Chỉ cần sửa dòng này khi thêm video mới
+
 label_display_input = "ngon"
 
-# copy: giữ file trong incoming; move: chuyển file khỏi incoming
-# Khuyên dùng copy để an toàn
+
 ACTION = "copy"
 
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
@@ -77,9 +58,7 @@ DATABASE_COLUMNS = [
 ]
 
 
-# ==============================
-# UI
-# ==============================
+
 def ask_split_choice():
     root = tk.Tk()
     root.withdraw()
@@ -114,9 +93,6 @@ def ask_split_choice():
     return choice["value"]
 
 
-# ==============================
-# TEXT / LABEL UTILS
-# ==============================
 def remove_vietnamese_accents(text):
     text = unicodedata.normalize("NFD", str(text))
     text = "".join(c for c in text if unicodedata.category(c) != "Mn")
@@ -149,9 +125,7 @@ def normalize_display_text(text):
     return str(text).strip().lower()
 
 
-# ==============================
-# LABEL_MAP AS SOURCE OF TRUTH
-# ==============================
+
 def load_label_map():
     if not label_map_path.exists():
         return {}
@@ -178,7 +152,6 @@ def load_label_map():
 def save_label_map(label_map):
     label_map_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Sort theo label_id để file ổn định, dễ đọc
     label_map_sorted = dict(sorted(label_map.items(), key=lambda item: int(item[1])))
 
     with open(label_map_path, "w", encoding="utf-8") as f:
@@ -216,12 +189,10 @@ def resolve_label_from_label_map(label_display):
 
     label_map = load_label_map()
 
-    # 1. So khớp chính xác theo tên có dấu
     for display, label_id in label_map.items():
         if normalize_display_text(display) == label_display_norm:
             return str(display), int(label_id)
 
-    # 2. So khớp theo slug bỏ dấu
     target_suffix = slugify(label_display_raw)
     slug_index = get_label_map_slug_index(label_map)
     matches = slug_index.get(target_suffix, [])
@@ -308,11 +279,9 @@ def find_folder_for_label(display, label_id):
     expected_slug = expected_slug_from_label(display, label_id)
     folders = get_existing_label_folders()
 
-    # 1. Folder đúng kỳ vọng
     if expected_slug in folders:
         return expected_slug
 
-    # 2. Tìm theo suffix
     matched = [folder for folder in folders if slug_suffix(folder) == suffix]
 
     if len(matched) == 1:
@@ -328,7 +297,6 @@ def find_folder_for_label(display, label_id):
             "Hãy giữ lại folder đúng prefix theo label_id + 1 hoặc dọn các folder trùng."
         )
 
-    # 3. Chưa có folder, tạo theo slug kỳ vọng
     return expected_slug
 
 
@@ -352,7 +320,6 @@ def get_or_create_label(df, label_display):
         print(f"[LABEL] Dùng nhãn đã có: {display} -> {label_slug}, label_id={label_id}")
         return display, label_slug, label_id
 
-    # Chưa có trong label_map -> thêm mới
     label_id = get_next_label_id(df, label_map)
     display = label_display
     label_map[display] = label_id
@@ -364,9 +331,6 @@ def get_or_create_label(df, label_display):
     return display, label_slug, label_id
 
 
-# ==============================
-# CSV HELPERS
-# ==============================
 def ensure_database():
     if database_csv.exists():
         df = pd.read_csv(database_csv, encoding="utf-8-sig")
@@ -404,9 +368,7 @@ def append_rows_to_csv(path, new_rows):
     df_final.to_csv(path, index=False, encoding="utf-8-sig")
 
 
-# ==============================
-# VIDEO HELPERS
-# ==============================
+
 def get_next_video_id(df):
     if df.empty:
         return 0
@@ -493,9 +455,6 @@ def list_incoming_videos():
     return files
 
 
-# ==============================
-# MAIN
-# ==============================
 def main():
     raw_dir.mkdir(parents=True, exist_ok=True)
     split_train_dir.mkdir(parents=True, exist_ok=True)
@@ -536,7 +495,6 @@ def main():
     for src in incoming_videos:
         ext = src.suffix.lower()
 
-        # 1. Copy/move vào raw
         raw_dst, final_name = make_unique_path(target_raw_dir, src.name)
 
         if ACTION == "move":
@@ -554,7 +512,6 @@ def main():
                 pass
             continue
 
-        # 2. Copy từ raw sang split_dataset/train hoặc test
         split_dst, split_final_name = make_unique_path(target_split_dir, final_name)
         shutil.copy2(str(raw_dst), str(split_dst))
 
@@ -597,7 +554,6 @@ def main():
         print("\n⚠️ Không có video hợp lệ nào được thêm.")
         return
 
-    # 3. Cập nhật database.csv
     df_new = pd.DataFrame(rows_for_database)
 
     for col in DATABASE_COLUMNS:
@@ -609,7 +565,6 @@ def main():
     df_final = pd.concat([df[DATABASE_COLUMNS], df_new[DATABASE_COLUMNS]], ignore_index=True)
     df_final.to_csv(database_csv, index=False, encoding="utf-8-sig")
 
-    # 4. Cập nhật datatrain/datatest và database_split.csv
     append_rows_to_csv(datatrain_csv if chosen_split == "train" else datatest_csv, rows_for_split)
     append_rows_to_csv(database_split_csv, rows_for_split)
 

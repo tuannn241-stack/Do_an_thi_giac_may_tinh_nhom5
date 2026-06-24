@@ -14,30 +14,6 @@ from tkinter import ttk, messagebox, simpledialog
 from PIL import Image, ImageTk
 
 
-# ==========================================================
-# DATASET RECORDING GUI - LABEL_MAP SOURCE OF TRUTH + AUTO BATCH
-# ==========================================================
-# Chuẩn nhãn:
-# - label_map.json là nguồn chuẩn tên nhãn có dấu + label_id.
-# - GUI hiển thị theo label_map.json.
-# - Folder label_slug được suy ra theo label_id + 1:
-#     "xin chào": 0 -> 0001_xin_chao
-#     "biết ơn": 6 -> 0007_biet_on
-# - Nếu folder đã tồn tại thì dùng folder cũ.
-# - Nếu nhãn chưa có trong label_map.json thì thêm mới vào label_map.json và tạo folder mới.
-#
-# Chức năng:
-# - Preview camera realtime.
-# - Quay thủ công.
-# - Quay tự động liên tiếp: thời gian/clip, số clip, nghỉ giữa clip.
-# - Lưu raw/<label_slug>/.
-# - Nếu chọn split train/test thì copy vào split_dataset/train|test/<label_slug>/.
-# - Cập nhật database.csv, datatrain.csv/datatest.csv, database_split.csv.
-
-
-# ==========================================================
-# CONFIG
-# ==========================================================
 DATASET_ROOT = Path(r"D:\TESTTT\1\dataset")
 
 RAW_DIR = DATASET_ROOT / "raw"
@@ -128,10 +104,6 @@ DEFAULT_LABEL_MAP = {
     "tổ tiên": 23,
 }
 
-
-# ==========================================================
-# BASIC HELPERS
-# ==========================================================
 def ensure_dirs():
     for p in [
         DATASET_ROOT,
@@ -179,9 +151,6 @@ def old_prefix_number(label_slug: str) -> int:
     return 10**9
 
 
-# ==========================================================
-# LABEL_MAP AS SOURCE OF TRUTH
-# ==========================================================
 def load_label_map() -> dict:
     if not LABEL_MAP_PATH.exists():
         save_label_map(DEFAULT_LABEL_MAP.copy())
@@ -230,12 +199,10 @@ def resolve_label_from_label_map(label_display: str):
     label_display_norm = normalize_display_text(label_display_raw)
     label_map = load_label_map()
 
-    # 1. Match chính xác tên có dấu, không phân biệt hoa/thường
     for display, label_id in label_map.items():
         if normalize_display_text(display) == label_display_norm:
             return str(display), int(label_id)
 
-    # 2. Match theo slug bỏ dấu nếu chỉ có 1 kết quả
     target_suffix = slugify(label_display_raw)
     slug_index = get_label_map_slug_index(label_map)
     matches = slug_index.get(target_suffix, [])
@@ -305,11 +272,9 @@ def find_folder_for_label(display: str, label_id: int) -> str:
     expected_slug = expected_slug_from_label(display, label_id)
     folders = get_existing_label_folders()
 
-    # 1. Ưu tiên folder đúng prefix theo label_id + 1
     if expected_slug in folders:
         return expected_slug
 
-    # 2. Nếu không có folder đúng prefix, tìm theo suffix
     matched = [folder for folder in folders if slug_suffix(folder) == suffix]
 
     if len(matched) == 1:
@@ -325,7 +290,6 @@ def find_folder_for_label(display: str, label_id: int) -> str:
             "Hãy giữ lại folder đúng prefix theo label_id + 1 hoặc dọn các folder trùng."
         )
 
-    # 3. Chưa có folder, tạo theo slug kỳ vọng
     return expected_slug
 
 
@@ -354,7 +318,6 @@ def get_or_create_label(df: pd.DataFrame, label_display: str):
         label_slug = find_folder_for_label(display, label_id)
         return display, label_slug, label_id
 
-    # Chưa có trong label_map -> thêm mới
     label_id = get_next_label_id(df, label_map)
     display = label_display
     label_map[display] = label_id
@@ -379,9 +342,6 @@ def get_existing_labels(df: pd.DataFrame):
     return labels
 
 
-# ==========================================================
-# CSV HELPERS
-# ==========================================================
 def ensure_database_df() -> pd.DataFrame:
     if DATABASE_CSV.exists():
         df = pd.read_csv(DATABASE_CSV, encoding="utf-8-sig")
@@ -456,9 +416,6 @@ def get_next_video_id(df: pd.DataFrame) -> int:
     return int(s.max()) + 1
 
 
-# ==========================================================
-# VIDEO HELPERS
-# ==========================================================
 def make_next_file_name(label_slug: str) -> str:
     suffix = slug_suffix(label_slug)
     folder = RAW_DIR / label_slug
@@ -549,9 +506,6 @@ def open_folder(path: Path):
         messagebox.showerror("Lỗi", f"Không mở được thư mục:\n{path}\n\n{e}")
 
 
-# ==========================================================
-# GUI APP
-# ==========================================================
 class DatasetRecorderGUI:
     def __init__(self, root):
         ensure_dirs()

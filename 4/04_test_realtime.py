@@ -13,32 +13,6 @@ from tkinter import ttk, filedialog, messagebox
 from PIL import Image, ImageTk
 
 
-# ==========================================================
-# REALTIME SIGN PREDICTION GUI - LABEL_ID VERSION - OPTIMIZED
-# ==========================================================
-# Dùng với model train no-val mới:
-#   - D:\TESTTT\5\lstm\best_model.pt
-#   - D:\TESTTT\5\gru\best_gru_model.pt
-#
-# Checkpoint cần có:
-#   label_to_idx
-#   idx_to_label
-#   idx_to_label_id
-#   idx_to_label_info
-#   label_id_to_display
-#
-# Feature realtime phải giống preprocess:
-#   frame feature shape = 146
-#   left_hand_xyz  = 63
-#   right_hand_xyz = 63
-#   left_arm_xyz   = 9
-#   right_arm_xyz  = 9
-#   presence       = 2
-
-
-# ==========================================================
-# CONFIG
-# ==========================================================
 DATA_ROOT = Path(r"D:\TESTTT\2")
 PROCESSED_DIR = DATA_ROOT / "processed_arm_xyz_10fps_var"
 
@@ -77,14 +51,13 @@ FRAME_FEAT_DIM = (
     LEFT_ARM_DIM +
     RIGHT_ARM_DIM +
     PRESENCE_DIM
-)  # 146
+)  
 
 SCALE_EPS = 1e-6
 
 MIN_DET_CONF = 0.5
 MIN_TRK_CONF = 0.5
 
-# Adaptive preprocess - nên giống file 02_preprocess
 USE_ADAPTIVE_PREPROCESS = True
 TRY_ORIGINAL_FIRST = True
 
@@ -104,14 +77,10 @@ BILATERAL_SIGMA_SPACE = 35
 UNSHARP_SIGMA = 1.0
 UNSHARP_AMOUNT = 1.2
 
-# UI
 MAX_EVENTS = 18
 PREVIEW_W = 960
 PREVIEW_H = 540
 
-# ==========================================================
-# REALTIME SEGMENTATION CONFIG
-# ==========================================================
 MOTION_START_THRESHOLD = 0.012
 MOTION_END_THRESHOLD = 0.010
 STILL_FRAMES_TO_END = 6
@@ -122,7 +91,6 @@ MAX_SEGMENT_FEATURES = 40
 
 SEGMENT_CONF_THRESHOLD = 0.55
 
-# Tối ưu chống bắt nhầm
 START_CONFIRM_FRAMES = 2
 REQUIRE_HAND_TO_START = True
 END_ON_NO_HAND = True
@@ -134,10 +102,6 @@ IGNORE_SAME_TOKEN_SEC = 2.0
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-
-# ==========================================================
-# MODEL DEFINITIONS
-# ==========================================================
 class BiLSTMClassifier(nn.Module):
     def __init__(
         self,
@@ -240,9 +204,6 @@ class BiGRUClassifier(nn.Module):
         return self.head(last_out)
 
 
-# ==========================================================
-# IMAGE QUALITY + PREPROCESS
-# ==========================================================
 def assess_frame_quality(frame):
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
@@ -336,10 +297,6 @@ def preprocess_frame_adaptive(frame):
 
     return out, quality
 
-
-# ==========================================================
-# FEATURE EXTRACTION
-# ==========================================================
 def distance3_xyz(ax, ay, az, bx, by, bz):
     return math.sqrt(
         (ax - bx) ** 2 +
@@ -489,9 +446,6 @@ def detect_holistic_with_fallback(frame, holistic_detector):
     return result, quality, "original", frame, result
 
 
-# ==========================================================
-# SEGMENT HELPERS
-# ==========================================================
 def frame_has_any_hand(frame_feature):
     if frame_feature is None:
         return False
@@ -518,9 +472,6 @@ def segment_hand_presence_ratio(segment_buffer):
     return count / max(len(segment_buffer), 1)
 
 
-# ==========================================================
-# MODEL LOAD / PREDICT
-# ==========================================================
 def normalize_idx_dict(d):
     out = {}
 
@@ -685,9 +636,6 @@ def predict_sequence(model, seq_arr, idx_to_label, idx_to_label_info=None):
     return pred_label, pred_score, probs_dict, top3
 
 
-# ==========================================================
-# GUI APP
-# ==========================================================
 class RealtimePredictGUI:
     def __init__(self, root):
         self.root = root
@@ -762,9 +710,6 @@ class RealtimePredictGUI:
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
         self.root.bind("<Escape>", lambda e: self.on_close())
 
-    # ------------------------------------------------------
-    # Model
-    # ------------------------------------------------------
     def load_model_by_name(self, model_name):
         cfg = MODEL_OPTIONS[model_name]
         path = cfg["model_dir"] / cfg["best_model"]
@@ -800,9 +745,6 @@ class RealtimePredictGUI:
             messagebox.showerror("Lỗi load model", str(e))
             self.add_event(f"❌ Lỗi load model: {e}")
 
-    # ------------------------------------------------------
-    # GUI
-    # ------------------------------------------------------
     def build_gui(self):
         style = ttk.Style()
 
@@ -982,9 +924,6 @@ class RealtimePredictGUI:
             font=("Segoe UI", 9)
         ).pack(anchor="w")
 
-    # ------------------------------------------------------
-    # UI helpers
-    # ------------------------------------------------------
     def add_event(self, msg):
         ts = time.strftime("%H:%M:%S")
         self.recent_events.appendleft(f"[{ts}] {msg}")
@@ -1051,9 +990,6 @@ class RealtimePredictGUI:
 
         self.add_event(f"↩️ Đã xóa từ cuối: {removed}")
 
-    # ------------------------------------------------------
-    # Runtime state
-    # ------------------------------------------------------
     def start_recording(self):
         self.is_recording = True
         self.reset_segment_state()
@@ -1102,9 +1038,6 @@ class RealtimePredictGUI:
             if hasattr(self, "action_listbox"):
                 self.refresh_token_list()
 
-    # ------------------------------------------------------
-    # Motion segmentation
-    # ------------------------------------------------------
     def compute_feature_motion(self, prev_feature, curr_feature):
         if prev_feature is None or curr_feature is None:
             return 0.0
@@ -1130,7 +1063,6 @@ class RealtimePredictGUI:
         self.motion_value = self.motion_smooth
         has_hand = frame_has_any_hand(frame_feature)
 
-        # IDLE -> START
         if not self.is_collecting_segment:
             self.current_action_text = "(chờ ký hiệu...)"
             self.current_action_score = 0.0
@@ -1159,7 +1091,6 @@ class RealtimePredictGUI:
 
             return
 
-        # COLLECTING
         self.segment_buffer.append(frame_feature)
 
         if len(self.segment_buffer) > MAX_SEGMENT_FEATURES:
@@ -1256,9 +1187,6 @@ class RealtimePredictGUI:
         self.motion_smooth = 0.0
         self.motion_value = 0.0
 
-    # ------------------------------------------------------
-    # Status / Overlay
-    # ------------------------------------------------------
     def update_status(self):
         rec_text = "ĐANG GHI" if self.is_recording else "CHƯA GHI"
         state = "COLLECTING" if self.is_collecting_segment else "IDLE"
@@ -1355,9 +1283,6 @@ class RealtimePredictGUI:
 
         return display
 
-    # ------------------------------------------------------
-    # Main loop
-    # ------------------------------------------------------
     def update_loop(self):
         if self.is_paused:
             self.root.after(
@@ -1455,9 +1380,6 @@ class RealtimePredictGUI:
             self.update_loop
         )
 
-    # ------------------------------------------------------
-    # Source control
-    # ------------------------------------------------------
     def open_video_file(self):
         path = filedialog.askopenfilename(
             filetypes=[
@@ -1548,9 +1470,6 @@ class RealtimePredictGUI:
         self.root.destroy()
 
 
-# ==========================================================
-# MAIN
-# ==========================================================
 def main():
     root = tk.Tk()
     app = RealtimePredictGUI(root)

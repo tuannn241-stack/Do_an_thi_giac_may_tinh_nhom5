@@ -15,16 +15,6 @@ from sklearn.metrics import (
     classification_report,
 )
 
-#   - Chỉ so sánh trên test set.
-#   - Không dùng val.
-#   - Chọn best model theo test Accuracy.
-#   - Nếu Accuracy bằng nhau, chọn theo F1_macro.
-#   - Nếu vẫn bằng nhau, ưu tiên BiLSTM.
-
-
-# =========================================================
-# PATH
-# =========================================================
 LSTM_DIR = Path(r"D:\TESTTT\5\lstm")
 GRU_DIR = Path(r"D:\TESTTT\5\gru")
 
@@ -45,9 +35,6 @@ GRU_CM_PATH = OUTPUT_DIR / "confusion_matrix_gru.png"
 BEST_MODEL_JSON_PATH = OUTPUT_DIR / "best_model_summary.json"
 
 
-# =========================================================
-# JSON HELPERS
-# =========================================================
 def load_json(path: Path):
     if not path.exists():
         raise FileNotFoundError(f"Không tìm thấy file: {path}")
@@ -77,9 +64,6 @@ def save_json(path: Path, obj):
         json.dump(obj, f, ensure_ascii=False, indent=2)
 
 
-# =========================================================
-# TEST DATA HELPERS
-# =========================================================
 def get_test_data(summary, model_name):
     y_true = summary.get("test_targets")
     y_pred = summary.get("test_preds")
@@ -127,10 +111,6 @@ def compute_metrics(summary, model_name):
         ),
     }
 
-
-# =========================================================
-# LABEL HELPERS
-# =========================================================
 def normalize_idx_dict(d):
     """
     JSON thường lưu key dạng string.
@@ -298,9 +278,6 @@ def check_class_compatibility(lstm_summary, gru_summary, lstm_map, gru_map):
     return warnings
 
 
-# =========================================================
-# REPORT HELPERS
-# =========================================================
 def build_per_class_report(summary, train_label_map, model_name):
     y_true, y_pred = get_test_data(summary, model_name)
     labels = get_labels_from_summary(summary, train_label_map)
@@ -334,9 +311,6 @@ def build_per_class_report(summary, train_label_map, model_name):
     return rows
 
 
-# =========================================================
-# PLOT HELPERS
-# =========================================================
 def save_confusion_matrix(summary, train_label_map, model_name, save_path):
     y_true, y_pred = get_test_data(summary, model_name)
     labels = get_labels_from_summary(summary, train_label_map)
@@ -420,9 +394,6 @@ def save_comparison_chart(df, save_path):
     plt.close()
 
 
-# =========================================================
-# BEST MODEL
-# =========================================================
 def choose_best_model(lstm_summary, gru_summary, lstm_metrics, gru_metrics):
     """
     Ưu tiên chọn theo test Accuracy.
@@ -456,9 +427,6 @@ def choose_best_model(lstm_summary, gru_summary, lstm_metrics, gru_metrics):
     return "BiLSTM", "Hai model tương đương theo test_acc và F1_macro, ưu tiên BiLSTM."
 
 
-# =========================================================
-# MAIN
-# =========================================================
 def main():
     print("=== COMPARE BiLSTM vs BiGRU - TEST ONLY ===")
     print(f"LSTM summary: {LSTM_SUMMARY_PATH}")

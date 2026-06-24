@@ -11,29 +11,6 @@ import torch.nn as nn
 from torch.utils.data import Dataset, DataLoader
 
 
-# ==========================================================
-# TRAIN BiLSTM MODEL - NO VALIDATION - LABEL_ID SOURCE OF TRUTH
-# ==========================================================
-# Chuẩn mới:
-# - 02_preprocess ghi processed_manifest.csv với label_display có dấu, label_id chuẩn từ label_map.json.
-# - File train này dùng label_id làm class key chính.
-# - Không dùng validation.
-# - Không tự tách val từ train.
-# - Test chỉ dùng để đánh giá cuối cùng, không dùng để train/chọn epoch/chọn hyperparameter.
-#
-# Quy trình:
-#   split=train -> dùng train model
-#   split=test  -> chỉ đánh giá cuối
-#   split=val   -> bỏ qua nếu có trong manifest
-#
-# Best model:
-#   - Vì không dùng val, best_model.pt được lưu theo train_loss thấp nhất.
-#   - last_model.pt là model ở epoch cuối.
-
-
-# ==========================================================
-# CONFIG
-# ==========================================================
 ROOT_DIR = Path(r"D:\TESTTT\2")
 
 PROCESSED_DIR = ROOT_DIR / "processed_arm_xyz_10fps_var"
@@ -47,19 +24,14 @@ HISTORY_PATH = MODEL_DIR / "train_history.json"
 SUMMARY_PATH = MODEL_DIR / "train_summary.json"
 TRAIN_LABEL_MAP_PATH = MODEL_DIR / "train_label_map.json"
 
-# Input từ 02_preprocess: mỗi file .npy có shape (T, 146)
 INPUT_DIM = 146
 
-# Không dùng validation
 USE_VALIDATION = False
 SAVE_BEST_BY_TRAIN_LOSS_WHEN_NO_VAL = True
 
-# Train params
 RANDOM_SEED = 42
 BATCH_SIZE = 8
 
-# Không dùng val thì không nên để epoch quá cao nếu dataset nhỏ.
-# Có thể thử 40, 50, 60. Mặc định để 50 cho cân bằng.
 EPOCHS = 50
 
 LEARNING_RATE = 1e-3
@@ -67,13 +39,11 @@ WEIGHT_DECAY = 1e-4
 NUM_WORKERS = 0
 GRAD_CLIP_NORM = 5.0
 
-# Model params
 HIDDEN_SIZE = 128
 NUM_LAYERS = 2
 DROPOUT = 0.3
 BIDIRECTIONAL = True
 
-# Augmentation nhẹ cho train
 USE_TRAIN_AUGMENT = True
 AUG_NOISE_STD = 0.01
 AUG_SCALE_MIN = 0.98
@@ -82,9 +52,6 @@ AUG_SCALE_MAX = 1.02
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-# ==========================================================
-# REPRODUCIBILITY
-# ==========================================================
 def set_seed(seed=42):
     random.seed(seed)
     np.random.seed(seed)
@@ -96,10 +63,6 @@ def set_seed(seed=42):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-
-# ==========================================================
-# HELPERS
-# ==========================================================
 def ensure_dirs():
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -372,9 +335,6 @@ def check_test_labels_are_known(test_rows, label_to_idx):
         )
 
 
-# ==========================================================
-# DATASET
-# ==========================================================
 class SignSequenceDataset(Dataset):
     def __init__(self, rows, label_to_idx, use_augment=False):
         self.rows = rows
@@ -462,9 +422,6 @@ def collate_variable_length(batch):
     return x_padded, ys, lengths
 
 
-# ==========================================================
-# MODEL
-# ==========================================================
 class BiLSTMClassifier(nn.Module):
     def __init__(
         self,
@@ -521,10 +478,6 @@ class BiLSTMClassifier(nn.Module):
 
         return self.head(last_out)
 
-
-# ==========================================================
-# METRICS / TRAIN HELPERS
-# ==========================================================
 def compute_class_weights(rows, label_to_idx):
     counts = np.zeros(len(label_to_idx), dtype=np.float32)
 
@@ -614,9 +567,6 @@ def per_class_accuracy(conf_mat):
     return out
 
 
-# ==========================================================
-# MAIN TRAIN
-# ==========================================================
 def main():
     set_seed(RANDOM_SEED)
     ensure_dirs()
@@ -640,7 +590,6 @@ def main():
 
     train_rows, test_rows, ignored_rows = split_rows_train_test_no_val(usable_rows)
 
-    # Label map CHỈ từ train. Test không tham gia label map.
     label_source_rows = train_rows
 
     (
@@ -746,7 +695,6 @@ def main():
         weight_decay=WEIGHT_DECAY
     )
 
-    # Không dùng val nên scheduler theo train_loss.
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
         optimizer,
         mode="min",
@@ -853,7 +801,6 @@ def main():
 
     torch.save(last_state, LAST_MODEL_PATH)
 
-    # Đánh giá train cuối bằng model tốt nhất theo train_loss.
     if best_state is not None:
         model.load_state_dict(best_state["model_state"])
 

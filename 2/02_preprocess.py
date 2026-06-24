@@ -12,33 +12,6 @@ import numpy as np
 import mediapipe as mp
 
 
-# ==========================================================
-# PREPROCESS SIGN VIDEOS - LABEL_MAP SOURCE OF TRUTH
-# ==========================================================
-# Nguồn dữ liệu ưu tiên:
-#   1. split_dataset/database_split.csv nếu USE_SPLIT_CSV_IF_EXISTS=True
-#   2. database.csv nếu không có database_split.csv
-#
-# Chuẩn nhãn:
-#   - label_map.json là nguồn chuẩn tên nhãn có dấu + label_id.
-#   - label_slug/folder được suy ra theo label_id + 1:
-#       "xin chào": 0 -> 0001_xin_chao
-#       "biết ơn": 6 -> 0007_biet_on
-#
-# Resolve nhãn an toàn:
-#   1. label_display khớp label_map.json
-#   2. label_slug suffix khớp label_map.json
-#   3. slugify(label_display) khớp label_map.json
-#   4. label_id khớp label_map.json
-#
-# Lưu ý:
-#   - Preprocess KHÔNG tự thêm nhãn mới vào label_map.json.
-#   - Nếu không resolve được nhãn, dòng đó sẽ failed để bạn sửa CSV/label_map.
-
-
-# ==========================================================
-# CONFIG
-# ==========================================================
 ROOT_DIR = Path(r"D:\TESTTT\1\dataset")
 PREPROCESS_ROOT = Path(r"D:\TESTTT\2")
 
@@ -69,26 +42,20 @@ FRAME_FEAT_DIM = (
     LEFT_ARM_DIM +
     RIGHT_ARM_DIM +
     PRESENCE_DIM
-)  # 146
+)  
 
 SCALE_EPS = 1e-6
 
-# ---- MediaPipe ----
 MIN_DET_CONF = 0.5
 MIN_TRK_CONF = 0.5
 
-# ---- Output behavior ----
-# Giai đoạn sửa label/dataset: nên để True.
-# Khi dataset lớn và pipeline đã ổn: có thể đổi thành False.
 RESET_MANIFEST_ON_START = False
 OVERWRITE_EXISTING = False
 
-# Ghi video processed để debug. Nếu dataset lớn, có thể đổi False cho nhanh.
 SAVE_PROCESSED_VIDEO = True
 PROCESSED_VIDEO_FPS = 10.0
 SAVE_OVERLAY_ON_PROCESSED_VIDEO = True
 
-# ---- Quality thresholds ----
 MIN_VALID_FRAMES_TO_KEEP = 1
 
 BLUR_THRESHOLD = 45.0
@@ -140,9 +107,6 @@ DEFAULT_LABEL_MAP = {
 }
 
 
-# ==========================================================
-# MANIFEST HEADER
-# ==========================================================
 MANIFEST_HEADER = [
     "video_id",
     "label_display",
@@ -175,9 +139,6 @@ MANIFEST_HEADER = [
 ]
 
 
-# ==========================================================
-# BASIC UTILS
-# ==========================================================
 def ensure_dirs():
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     SEQUENCE_DIR.mkdir(parents=True, exist_ok=True)
@@ -221,9 +182,6 @@ def normalize_display_text(text: str) -> str:
     return str(text).strip().lower()
 
 
-# ==========================================================
-# LABEL MAP HELPERS
-# ==========================================================
 def save_label_map(label_map):
     LABEL_MAP_PATH.parent.mkdir(parents=True, exist_ok=True)
     label_map_sorted = dict(sorted(label_map.items(), key=lambda item: int(item[1])))
@@ -364,7 +322,6 @@ def resolve_label_from_row(row, label_map):
     row_slug = str(row.get("label_slug", "")).strip()
     row_suffix = slug_suffix(row_slug) if row_slug else ""
 
-    # 1. Ưu tiên label_display có dấu
     row_display_norm = normalize_display_text(row_display)
 
     if row_display_norm:
@@ -373,7 +330,6 @@ def resolve_label_from_row(row, label_map):
                 label_slug = find_folder_for_label(display, int(label_id))
                 return display, label_slug, int(label_id)
 
-    # 2. Match theo suffix từ label_slug
     if row_suffix:
         matches = slug_index.get(row_suffix, [])
 
@@ -388,7 +344,6 @@ def resolve_label_from_row(row, label_map):
                 f"{[m[0] for m in matches]}"
             )
 
-    # 3. Match theo slugify(label_display)
     display_suffix = slugify_label(row_display)
 
     if display_suffix:
@@ -405,14 +360,12 @@ def resolve_label_from_row(row, label_map):
                 f"{[m[0] for m in matches]}"
             )
 
-    # 4. Cuối cùng mới dùng label_id
     if row_label_id in id_to_display:
         display = id_to_display[row_label_id]
         label_id = row_label_id
         label_slug = find_folder_for_label(display, label_id)
         return display, label_slug, label_id
 
-    # 5. Không tự thêm label mới trong preprocess
     raise RuntimeError(
         "Không resolve được nhãn từ row.\n"
         f"video_id={row.get('video_id', '')}\n"
@@ -422,10 +375,6 @@ def resolve_label_from_row(row, label_map):
         "Hãy kiểm tra label_map.json hoặc CSV nguồn."
     )
 
-
-# ==========================================================
-# CSV / MANIFEST HELPERS
-# ==========================================================
 def choose_database_csv():
     if (
         USE_SPLIT_CSV_IF_EXISTS
@@ -513,7 +462,6 @@ def resolve_source_full_path(row):
     file_name = str(row.get("file_name", "")).strip()
     label_slug = str(row.get("label_slug", "")).strip()
 
-    # 1. full_path nếu tồn tại
     source_full_path = str(row.get("full_path", "")).strip()
 
     if source_full_path:
@@ -522,7 +470,6 @@ def resolve_source_full_path(row):
         if p.exists():
             return str(p.resolve())
 
-    # 2. relative_path theo ROOT_DIR hoặc ROOT_DIR/split_dataset
     source_relative_path = str(row.get("relative_path", "")).strip().replace("\\", "/")
 
     if source_relative_path:
@@ -535,14 +482,12 @@ def resolve_source_full_path(row):
             if p.exists():
                 return str(p.resolve())
 
-    # 3. raw/<label_slug>/<file_name>
     if label_slug and file_name:
         p = ROOT_DIR / "raw" / label_slug / file_name
 
         if p.exists():
             return str(p.resolve())
 
-    # 4. split_dataset train/test fallback
     if label_slug and file_name:
         for split in ["train", "test"]:
             p = ROOT_DIR / "split_dataset" / split / label_slug / file_name
@@ -550,7 +495,6 @@ def resolve_source_full_path(row):
             if p.exists():
                 return str(p.resolve())
 
-    # 5. Tìm theo file_name trong raw và split_dataset
     if file_name:
         for search_root in [
             ROOT_DIR / "raw",
@@ -575,9 +519,6 @@ def source_relative_to_root(source_full_path, fallback=""):
         return fallback
 
 
-# ==========================================================
-# IMAGE QUALITY + PREPROCESS
-# ==========================================================
 def assess_frame_quality(frame):
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
@@ -696,9 +637,6 @@ def preprocess_frame_adaptive(frame):
     return out, quality
 
 
-# ==========================================================
-# VIDEO OUTPUT UTILS
-# ==========================================================
 def create_output_video_writer(output_path: Path, width: int, height: int, fps: float):
     candidates = [
         (".mp4", "mp4v"),
@@ -750,9 +688,6 @@ def draw_preprocess_overlay(frame, label_slug, mode_used, frame_idx):
     return out
 
 
-# ==========================================================
-# FEATURE EXTRACTION
-# ==========================================================
 def distance3_xyz(ax, ay, az, bx, by, bz):
     dx = ax - bx
     dy = ay - by
@@ -870,10 +805,6 @@ def build_frame_feature_from_holistic(result):
 
     return feature, stats
 
-
-# ==========================================================
-# DETECT WITH FALLBACK
-# ==========================================================
 def detect_holistic_with_fallback(frame, holistic_detector):
     quality = assess_frame_quality(frame)
 
@@ -900,10 +831,6 @@ def detect_holistic_with_fallback(frame, holistic_detector):
 
     return result, quality, "original", frame
 
-
-# ==========================================================
-# PROCESS SINGLE VIDEO
-# ==========================================================
 def process_video_to_sequence(video_path, holistic_detector, video_id, label_slug):
     cap = cv2.VideoCapture(str(video_path))
 
@@ -1056,9 +983,6 @@ def process_video_to_sequence(video_path, holistic_detector, video_id, label_slu
     return seq_arr, meta, processed_video_path, processed_video_status
 
 
-# ==========================================================
-# MAIN
-# ==========================================================
 def main():
     ensure_dirs()
     ensure_manifest_header_strict()

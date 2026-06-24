@@ -4,30 +4,10 @@ import pandas as pd
 from pathlib import Path
 
 
-# ==========================================================
-# TRAIN / TEST DATA STATISTICS - NORMALIZED LABEL VERSION
-# ==========================================================
-# File này chỉ thống kê so sánh train và test.
-# Không sửa dữ liệu, không lưu file mới.
-#
-# Điểm quan trọng:
-# - Không group trực tiếp theo label_display.
-# - Group theo nhãn đã chuẩn hóa để tránh tách:
-#     "biet on" và "biết ơn"
-#     "hut thuoc la" và "hút thuốc lá"
-#     "con bo" và "con bò"
-
-
-# ==========================================================
-# PATH
-# ==========================================================
 DATASET_ROOT = Path(__file__).resolve().parent
 SPLIT_CSV_PATH = DATASET_ROOT / "split_dataset" / "database_split.csv"
 
 
-# ==========================================================
-# HELPERS
-# ==========================================================
 def print_section(title):
     print("\n" + "=" * 10 + f" {title} " + "=" * 10)
 
@@ -84,9 +64,6 @@ def load_split_csv():
     return pd.read_csv(SPLIT_CSV_PATH, encoding="utf-8-sig")
 
 
-# ==========================================================
-# MAIN
-# ==========================================================
 def main():
     df = load_split_csv()
 
@@ -108,10 +85,8 @@ def main():
 
     df["split"] = df["split"].fillna("").astype(str).str.strip().str.lower()
 
-    # Tạo label_key chuẩn hóa
     df["label_key"] = df.apply(make_label_key, axis=1)
 
-    # Chỉ lấy train/test
     df_tt = df[df["split"].isin(["train", "test"])].copy()
 
     if len(df_tt) == 0:
@@ -130,9 +105,7 @@ def main():
         print("Tỷ lệ train:", round(train_count / total_tt * 100, 2), "%")
         print("Tỷ lệ test :", round(test_count / total_tt * 100, 2), "%")
 
-    # ======================================================
-    # LABEL x TRAIN / TEST
-    # ======================================================
+
     print_section("LABEL x TRAIN / TEST")
 
     table = pd.crosstab(
@@ -158,9 +131,6 @@ def main():
 
     print("\nSố nhãn sau khi chuẩn hóa:", len(table))
 
-    # ======================================================
-    # CHECK DUPLICATE DISPLAY
-    # ======================================================
     print_section("DUPLICATE DISPLAY CHECK")
 
     display_variants = {}
@@ -196,9 +166,6 @@ def main():
     else:
         print("✅ Không thấy nhãn bị trùng cách ghi.")
 
-    # ======================================================
-    # CHECK
-    # ======================================================
     print_section("CHECK")
 
     no_train = table[table["train"] == 0]
@@ -216,9 +183,7 @@ def main():
     else:
         print("✅ Mỗi nhãn đều có test.")
 
-    # ======================================================
-    # BALANCE
-    # ======================================================
+
     print_section("BALANCE")
 
     train_nonzero = table[table["train"] > 0]["train"]
@@ -259,9 +224,7 @@ def main():
         else:
             print("✅ Test tương đối cân bằng.")
 
-    # ======================================================
-    # RECOMMENDATION
-    # ======================================================
+
     print_section("RECOMMENDATION")
 
     if train_count == 0:
